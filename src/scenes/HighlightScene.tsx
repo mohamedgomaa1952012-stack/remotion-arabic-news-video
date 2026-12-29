@@ -2,7 +2,12 @@ import React from 'react';
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {HighlightSceneData, VideoProps} from '../config';
 import {BODY_FONT, HEADING_FONT} from '../fonts';
-import {AccentRule, AnimatedWords, RevealBlock} from '../components/RtlText';
+import {
+  AccentRule,
+  RevealBlock,
+  SegmentedTypewriterText,
+  TypewriterText,
+} from '../components/RtlText';
 import {SceneIconBadge} from '../components/SceneIconBadge';
 
 interface HighlightSceneProps {
@@ -27,10 +32,32 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
   });
   const cardScale = interpolate(cardProgress, [0, 1], [0.94, 1]);
   const cardOpacity = interpolate(cardProgress, [0, 0.7, 1], [0, 0.9, 1]);
-  const pointBaseFrame = Math.min(34, Math.floor(durationInFrames * 0.28));
 
   const accentColor = index % 2 === 0 ? theme.accent : theme.accentSecondary;
   const secondaryColor = index % 2 === 0 ? theme.accentSecondary : theme.accent;
+
+  const titleStart = data.titleCue
+    ? Math.round(data.titleCue.startSeconds * fps)
+    : 7;
+  const titleEnd = data.titleCue
+    ? Math.round(data.titleCue.endSeconds * fps)
+    : Math.max(titleStart + 24, Math.floor(durationInFrames * 0.16));
+
+  const bodySegments =
+    data.bodySegments && data.bodySegments.length > 0
+      ? data.bodySegments
+      : [
+          {
+            text: data.body,
+            startSeconds: Math.max(0.8, (titleEnd + 4) / fps),
+            endSeconds: Math.max(2.0, (durationInFrames - fps * 0.8) / fps),
+          },
+        ];
+
+  const defaultPointGap = Math.floor(
+    (durationInFrames * 0.55) / Math.max(1, data.points.length),
+  );
+  const pointBaseFrame = Math.min(34, Math.floor(durationInFrames * 0.24));
 
   return (
     <AbsoluteFill
@@ -155,13 +182,15 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
               gap: isPortrait ? 28 : 22,
             }}
           >
-            <AnimatedWords
+            <TypewriterText
               text={data.title}
-              startFrame={7}
-              staggerFrames={4}
+              startFrame={titleStart}
+              endFrame={titleEnd}
               align="right"
               accentLastWord
               accentColor={accentColor}
+              cursorColor={accentColor}
+              keepCursorAfterEndFrames={12}
               style={{
                 fontFamily: HEADING_FONT,
                 fontSize: isPortrait ? 66 : 62,
@@ -176,27 +205,25 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
               secondaryColor={secondaryColor}
               width={isPortrait ? 160 : 180}
               height={5}
-              startFrame={14}
+              startFrame={Math.max(10, titleStart + 8)}
               align="right"
             />
 
-            <RevealBlock startFrame={18} offsetY={20}>
-              <p
-                style={{
-                  margin: 0,
-                  fontFamily: BODY_FONT,
-                  fontSize: isPortrait ? 38 : 31,
-                  fontWeight: 500,
-                  lineHeight: 1.72,
-                  color: theme.textMuted,
-                  letterSpacing: 0,
-                }}
-              >
-                {data.body}
-              </p>
-            </RevealBlock>
+            <SegmentedTypewriterText
+              segments={bodySegments}
+              align="right"
+              cursorColor={accentColor}
+              keepCursorAfterEndFrames={28}
+              style={{
+                fontFamily: BODY_FONT,
+                fontSize: isPortrait ? 38 : 31,
+                fontWeight: 500,
+                lineHeight: 1.72,
+                color: theme.textMuted,
+              }}
+            />
 
-            {/* Animated key-point chips */}
+            {/* Animated key-point chips synced with narration */}
             {data.points.length > 0 && (
               <div
                 style={{
@@ -207,7 +234,10 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
                 }}
               >
                 {data.points.map((point, pIdx) => {
-                  const pStart = pointBaseFrame + pIdx * 10;
+                  const pStart =
+                    data.pointStartSeconds?.[pIdx] !== undefined
+                      ? Math.round(data.pointStartSeconds[pIdx] * fps)
+                      : pointBaseFrame + pIdx * defaultPointGap;
                   const pProgress = spring({
                     frame: frame - pStart,
                     fps,
@@ -241,17 +271,21 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
                           flexShrink: 0,
                         }}
                       />
-                      <span
+                      <TypewriterText
+                        text={point}
+                        startFrame={pStart + 2}
+                        endFrame={pStart + 24}
+                        align="right"
+                        showCursor={false}
                         style={{
+                          width: 'auto',
+                          whiteSpace: 'nowrap',
                           fontFamily: BODY_FONT,
                           fontSize: isPortrait ? 28 : 23,
                           fontWeight: 700,
                           color: theme.textPrimary,
-                          letterSpacing: 0,
                         }}
-                      >
-                        {point}
-                      </span>
+                      />
                     </div>
                   );
                 })}

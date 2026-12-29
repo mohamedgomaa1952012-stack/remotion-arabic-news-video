@@ -56,6 +56,8 @@ export const MainVideo: React.FC<VideoProps> = (props) => {
             badge={props.introBadge}
             title={props.introTitle}
             subtitle={props.introSubtitle}
+            titleCue={props.introTitleCue}
+            subtitleCue={props.introSubtitleCue}
             theme={props.theme}
           />
         </TransitionSeries.Sequence>
@@ -86,6 +88,9 @@ export const MainVideo: React.FC<VideoProps> = (props) => {
             title={props.outroTitle}
             subtitle={props.outroSubtitle}
             cta={props.outroCta}
+            titleCue={props.outroTitleCue}
+            subtitleCue={props.outroSubtitleCue}
+            ctaStartSeconds={props.outroCtaStartSeconds}
             theme={props.theme}
           />
         </TransitionSeries.Sequence>
@@ -113,6 +118,8 @@ export const MainVideo: React.FC<VideoProps> = (props) => {
         sceneStarts={sceneStarts}
         sceneDurations={sceneDurations}
         highlightPointCounts={props.scenes.map((s) => s.points.length)}
+        highlightPointStartSeconds={props.scenes.map((s) => s.pointStartSeconds)}
+        outroCtaStartSeconds={props.outroCtaStartSeconds}
       />
     </AbsoluteFill>
   );

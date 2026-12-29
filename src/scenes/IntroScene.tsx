@@ -1,13 +1,15 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import type {VideoProps} from '../config';
+import type {TimeRange, VideoProps} from '../config';
 import {BODY_FONT, HEADING_FONT} from '../fonts';
-import {AccentRule, AnimatedWords, RevealBlock} from '../components/RtlText';
+import {AccentRule, TypewriterText} from '../components/RtlText';
 
 interface IntroSceneProps {
   badge: string;
   title: string;
   subtitle: string;
+  titleCue?: TimeRange;
+  subtitleCue?: TimeRange;
   theme: VideoProps['theme'];
 }
 
@@ -15,10 +17,12 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
   badge,
   title,
   subtitle,
+  titleCue,
+  subtitleCue,
   theme,
 }) => {
   const frame = useCurrentFrame();
-  const {fps, width, height} = useVideoConfig();
+  const {fps, width, height, durationInFrames} = useVideoConfig();
   const isPortrait = height > width;
 
   const badgeScale = spring({
@@ -30,6 +34,19 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
   const ringOpacity = interpolate(frame, [0, 18], [0, 0.7], {
     extrapolateRight: 'clamp',
   });
+
+  const titleStart = titleCue
+    ? Math.round(titleCue.startSeconds * fps)
+    : Math.round(0.2 * fps);
+  const titleEnd = titleCue
+    ? Math.round(titleCue.endSeconds * fps)
+    : Math.max(titleStart + 20, Math.round(durationInFrames * 0.42));
+  const subtitleStart = subtitleCue
+    ? Math.round(subtitleCue.startSeconds * fps)
+    : Math.round(durationInFrames * 0.34);
+  const subtitleEnd = subtitleCue
+    ? Math.round(subtitleCue.endSeconds * fps)
+    : Math.max(subtitleStart + 24, Math.round(durationInFrames * 0.78));
 
   return (
     <AbsoluteFill
@@ -88,13 +105,15 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
           </span>
         </div>
 
-        <AnimatedWords
+        <TypewriterText
           text={title}
-          startFrame={5}
-          staggerFrames={4}
+          startFrame={titleStart}
+          endFrame={titleEnd}
           align="center"
           accentLastWord
           accentColor={theme.accentSecondary}
+          cursorColor={theme.accent}
+          keepCursorAfterEndFrames={12}
           style={{
             fontFamily: HEADING_FONT,
             fontSize: isPortrait ? 86 : 82,
@@ -110,26 +129,28 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
           secondaryColor={theme.accentSecondary}
           width={isPortrait ? 210 : 240}
           height={6}
-          startFrame={16}
+          startFrame={Math.max(8, titleStart + 8)}
           align="center"
         />
 
-        <RevealBlock startFrame={20} offsetY={20}>
-          <p
+        <div style={{width: '100%', maxWidth: isPortrait ? 800 : 940}}>
+          <TypewriterText
+            text={subtitle}
+            startFrame={subtitleStart}
+            endFrame={subtitleEnd}
+            align="center"
+            cursorColor={theme.accentSecondary}
+            keepCursorAfterEndFrames={24}
             style={{
-              margin: 0,
               fontFamily: BODY_FONT,
               fontSize: isPortrait ? 38 : 32,
               fontWeight: 500,
               lineHeight: 1.65,
               color: theme.textMuted,
-              maxWidth: isPortrait ? 800 : 940,
               letterSpacing: 0,
             }}
-          >
-            {subtitle}
-          </p>
-        </RevealBlock>
+          />
+        </div>
       </div>
     </AbsoluteFill>
   );

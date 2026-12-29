@@ -14,6 +14,21 @@ export const TRANSITION_FRAMES = 15;
 export const sceneIconSchema = z.enum(['spark', 'bolt', 'shield', 'target']);
 export type SceneIcon = z.infer<typeof sceneIconSchema>;
 
+export const timeRangeSchema = z.object({
+  startSeconds: z.number().nonnegative(),
+  endSeconds: z.number().positive(),
+});
+
+export type TimeRange = z.infer<typeof timeRangeSchema>;
+
+export const timedTextSegmentSchema = z.object({
+  text: z.string(),
+  startSeconds: z.number().nonnegative(),
+  endSeconds: z.number().positive(),
+});
+
+export type TimedTextSegment = z.infer<typeof timedTextSegmentSchema>;
+
 export const highlightSceneSchema = z.object({
   badge: z.string(),
   title: z.string(),
@@ -22,6 +37,12 @@ export const highlightSceneSchema = z.object({
   icon: sceneIconSchema.default('spark'),
   /** الوزن النسبي لمدة المشهد (مضبوط بالثواني لتوقيت التعليق الصوتي الفعلي) */
   weight: z.number().positive().default(1),
+  /** توقيت كتابة العنوان بنظام الآلة الكاتبة (بالثواني داخل المشهد) */
+  titleCue: timeRangeSchema.optional(),
+  /** تقسيم نص الخبر إلى مقاطع متزامنة مع جُمل التعليق الصوتي */
+  bodySegments: z.array(timedTextSegmentSchema).optional(),
+  /** لحظة ظهور كل نقطة توضيحية بالثواني داخل المشهد */
+  pointStartSeconds: z.array(z.number().nonnegative()).optional(),
 });
 
 export type HighlightSceneData = z.infer<typeof highlightSceneSchema>;
@@ -32,12 +53,17 @@ export const videoPropsSchema = z.object({
   introTitle: z.string(),
   introSubtitle: z.string(),
   introWeight: z.number().positive().default(9),
+  introTitleCue: timeRangeSchema.optional(),
+  introSubtitleCue: timeRangeSchema.optional(),
   scenes: z.array(highlightSceneSchema).min(1).max(8),
   outroBadge: z.string(),
   outroTitle: z.string(),
   outroSubtitle: z.string(),
   outroCta: z.string(),
   outroWeight: z.number().positive().default(9.673469),
+  outroTitleCue: timeRangeSchema.optional(),
+  outroSubtitleCue: timeRangeSchema.optional(),
+  outroCtaStartSeconds: z.number().nonnegative().optional(),
   theme: z.object({
     bgPrimary: z.string(),
     bgSecondary: z.string(),
@@ -74,16 +100,37 @@ export const defaultVideoProps: VideoProps = {
   introTitle: 'حصاد أخبار مصر والعالم في دقيقة',
   introSubtitle: 'أهم أحداث النهاردة — الإثنين 28 ديسمبر 2026',
   introWeight: 9,
+  introTitleCue: {startSeconds: 0.2, endSeconds: 3.6},
+  introSubtitleCue: {startSeconds: 2.8, endSeconds: 6.8},
   scenes: [
     {
       badge: 'الرياضة',
       title: 'قمة الأهلي وأخبار الكرة',
       body: 'مواجهة مرتقبة بين الأهلي والاتحاد السكندري الليلة وسط غيابات مؤثرة، والزمالك يؤكد استمرار أحمد فتوح، وترابزون سبور يتصدر مشاهدات الدوري التركي بفضل محمد صلاح.',
+      titleCue: {startSeconds: 0.25, endSeconds: 1.9},
+      bodySegments: [
+        {
+          text: 'مواجهة مرتقبة بين الأهلي والاتحاد السكندري الليلة وسط غيابات مؤثرة،',
+          startSeconds: 0.4,
+          endSeconds: 5.9,
+        },
+        {
+          text: ' والزمالك يؤكد استمرار أحمد فتوح،',
+          startSeconds: 6.25,
+          endSeconds: 11.4,
+        },
+        {
+          text: ' وترابزون سبور يتصدر مشاهدات الدوري التركي بفضل محمد صلاح.',
+          startSeconds: 12.3,
+          endSeconds: 18.2,
+        },
+      ],
       points: [
         'الأهلي × الاتحاد السكندري',
         'استمرار أحمد فتوح بالزمالك',
         'تصدّر صلاح باليوتيوب',
       ],
+      pointStartSeconds: [1.2, 7.0, 13.2],
       icon: 'bolt',
       weight: 19,
     },
@@ -91,10 +138,24 @@ export const defaultVideoProps: VideoProps = {
       badge: 'المطارات والفن',
       title: 'قرار المطارات وأزمة أصالة',
       body: 'المطارات المصرية تعمم إلغاء كارت الجوازات الورقي للمسافر المصري في 13 مطاراً دولياً. وعلى جانب الفن، أصالة تحذف فيديو توضيح أزمة محمد منير بعد منعها من الغناء بمصر.',
+      titleCue: {startSeconds: 0.4, endSeconds: 4.1},
+      bodySegments: [
+        {
+          text: 'المطارات المصرية تعمم إلغاء كارت الجوازات الورقي للمسافر المصري في 13 مطاراً دولياً.',
+          startSeconds: 5.3,
+          endSeconds: 13.8,
+        },
+        {
+          text: ' وعلى جانب الفن، أصالة تحذف فيديو توضيح أزمة محمد منير بعد منعها من الغناء بمصر.',
+          startSeconds: 14.3,
+          endSeconds: 22.6,
+        },
+      ],
       points: [
         'إلغاء الكارت في 13 مطاراً',
         'حذف فيديو توضيح أصالة',
       ],
+      pointStartSeconds: [8.0, 15.5],
       icon: 'spark',
       weight: 23,
     },
@@ -102,10 +163,24 @@ export const defaultVideoProps: VideoProps = {
       badge: 'الداخل والسياسة',
       title: 'التصالح ورسائل دمشق',
       body: 'مشروع قانون جديد أمام مجلس النواب لفتح باب التصالح في مخالفات البناء لحالات جديدة، ورسائل مصرية حاسمة من دمشق: لا لتقسيم سوريا ونرفض التوغلات الإسرائيلية.',
+      titleCue: {startSeconds: 0.3, endSeconds: 2.5},
+      bodySegments: [
+        {
+          text: 'مشروع قانون جديد أمام مجلس النواب لفتح باب التصالح في مخالفات البناء لحالات جديدة،',
+          startSeconds: 1.8,
+          endSeconds: 8.8,
+        },
+        {
+          text: ' ورسائل مصرية حاسمة من دمشق: لا لتقسيم سوريا ونرفض التوغلات الإسرائيلية.',
+          startSeconds: 9.15,
+          endSeconds: 15.5,
+        },
+      ],
       points: [
         'فتح باب التصالح بالبرلمان',
         'رسائل حاسمة من دمشق',
       ],
+      pointStartSeconds: [4.2, 9.8],
       icon: 'shield',
       weight: 16,
     },
@@ -113,10 +188,24 @@ export const defaultVideoProps: VideoProps = {
       badge: 'أخبار العالم',
       title: 'ضربة أمريكية لكوبا',
       body: 'الجيش الأمريكي ينفذ هجوماً بـ 32 قنبلة وطائرات F-35 على 4 مستودعات في كوبا، وترامب يرفض استمرار النظام الحالي مع إلغاء رحلات ميامي إلى هافانا.',
+      titleCue: {startSeconds: 0.4, endSeconds: 3.6},
+      bodySegments: [
+        {
+          text: 'الجيش الأمريكي ينفذ هجوماً بـ 32 قنبلة وطائرات F-35 على 4 مستودعات في كوبا،',
+          startSeconds: 4.25,
+          endSeconds: 11.7,
+        },
+        {
+          text: ' وترامب يرفض استمرار النظام الحالي مع إلغاء رحلات ميامي إلى هافانا.',
+          startSeconds: 12.2,
+          endSeconds: 19.5,
+        },
+      ],
       points: [
         '32 قنبلة وطائرات F-35',
         'إلغاء رحلات ميامي – هافانا',
       ],
+      pointStartSeconds: [5.8, 15.0],
       icon: 'target',
       weight: 20,
     },
@@ -124,10 +213,24 @@ export const defaultVideoProps: VideoProps = {
       badge: 'الاقتصاد والطقس',
       title: 'الدولار والذهب وحالة الجو',
       body: 'استقرار الدولار في البنك الأهلي والذهب عيار 24 يسجل 6411 جنيهاً مع تراجع طفيف لليورو، والأرصاد تحذر من تكاثر السحب وفرص أمطار بالسواحل الشمالية الغربية.',
+      titleCue: {startSeconds: 0.25, endSeconds: 2.2},
+      bodySegments: [
+        {
+          text: 'استقرار الدولار في البنك الأهلي والذهب عيار 24 يسجل 6411 جنيهاً مع تراجع طفيف لليورو،',
+          startSeconds: 1.2,
+          endSeconds: 8.8,
+        },
+        {
+          text: ' والأرصاد تحذر من تكاثر السحب وفرص أمطار بالسواحل الشمالية الغربية.',
+          startSeconds: 9.2,
+          endSeconds: 14.7,
+        },
+      ],
       points: [
         'عيار 24: 6411 جنيهاً',
         'أمطار بالسواحل الشمالية',
       ],
+      pointStartSeconds: [4.0, 10.5],
       icon: 'spark',
       weight: 15,
     },
@@ -137,6 +240,9 @@ export const defaultVideoProps: VideoProps = {
   outroSubtitle: 'اكتب توقعك في الكومنتات وما تنساش الفولو عشان حصاد بكرة',
   outroCta: 'تابعنا لحصاد بكرة',
   outroWeight: 9.673469,
+  outroTitleCue: {startSeconds: 1.2, endSeconds: 4.9},
+  outroSubtitleCue: {startSeconds: 5.2, endSeconds: 9.2},
+  outroCtaStartSeconds: 7.0,
   theme: {
     bgPrimary: '#06111F',
     bgSecondary: '#0E243B',

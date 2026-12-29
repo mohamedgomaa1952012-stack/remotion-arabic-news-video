@@ -1,14 +1,17 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import type {VideoProps} from '../config';
+import type {TimeRange, VideoProps} from '../config';
 import {BODY_FONT, HEADING_FONT} from '../fonts';
-import {AccentRule, AnimatedWords, RevealBlock} from '../components/RtlText';
+import {AccentRule, RevealBlock, TypewriterText} from '../components/RtlText';
 
 interface OutroSceneProps {
   badge: string;
   title: string;
   subtitle: string;
   cta: string;
+  titleCue?: TimeRange;
+  subtitleCue?: TimeRange;
+  ctaStartSeconds?: number;
   theme: VideoProps['theme'];
 }
 
@@ -17,14 +20,34 @@ export const OutroScene: React.FC<OutroSceneProps> = ({
   title,
   subtitle,
   cta,
+  titleCue,
+  subtitleCue,
+  ctaStartSeconds,
   theme,
 }) => {
   const frame = useCurrentFrame();
-  const {fps, width, height} = useVideoConfig();
+  const {fps, width, height, durationInFrames} = useVideoConfig();
   const isPortrait = height > width;
 
+  const titleStart = titleCue
+    ? Math.round(titleCue.startSeconds * fps)
+    : Math.round(0.3 * fps);
+  const titleEnd = titleCue
+    ? Math.round(titleCue.endSeconds * fps)
+    : Math.max(titleStart + 24, Math.round(durationInFrames * 0.45));
+  const subtitleStart = subtitleCue
+    ? Math.round(subtitleCue.startSeconds * fps)
+    : Math.round(durationInFrames * 0.48);
+  const subtitleEnd = subtitleCue
+    ? Math.round(subtitleCue.endSeconds * fps)
+    : Math.max(subtitleStart + 24, Math.round(durationInFrames * 0.9));
+  const ctaStart =
+    ctaStartSeconds !== undefined
+      ? Math.round(ctaStartSeconds * fps)
+      : Math.round(durationInFrames * 0.65);
+
   const ctaProgress = spring({
-    frame: frame - 18,
+    frame: frame - ctaStart,
     fps,
     config: {damping: 12, stiffness: 150},
   });
@@ -89,13 +112,15 @@ export const OutroScene: React.FC<OutroSceneProps> = ({
           </div>
         </RevealBlock>
 
-        <AnimatedWords
+        <TypewriterText
           text={title}
-          startFrame={5}
-          staggerFrames={4}
+          startFrame={titleStart}
+          endFrame={titleEnd}
           align="center"
           accentLastWord
           accentColor={theme.accent}
+          cursorColor={theme.accent}
+          keepCursorAfterEndFrames={12}
           style={{
             fontFamily: HEADING_FONT,
             fontSize: isPortrait ? 82 : 76,
@@ -110,26 +135,28 @@ export const OutroScene: React.FC<OutroSceneProps> = ({
           secondaryColor={theme.accent}
           width={isPortrait ? 200 : 220}
           height={5}
-          startFrame={12}
+          startFrame={Math.max(10, titleStart)}
           align="center"
         />
 
-        <RevealBlock startFrame={14} offsetY={20}>
-          <p
+        <div style={{width: '100%', maxWidth: isPortrait ? 780 : 900}}>
+          <TypewriterText
+            text={subtitle}
+            startFrame={subtitleStart}
+            endFrame={subtitleEnd}
+            align="center"
+            cursorColor={theme.accentSecondary}
+            keepCursorAfterEndFrames={30}
             style={{
-              margin: 0,
               fontFamily: BODY_FONT,
               fontSize: isPortrait ? 36 : 30,
               fontWeight: 500,
               lineHeight: 1.68,
               color: theme.textMuted,
-              maxWidth: isPortrait ? 780 : 900,
               letterSpacing: 0,
             }}
-          >
-            {subtitle}
-          </p>
-        </RevealBlock>
+          />
+        </div>
 
         <div
           style={{

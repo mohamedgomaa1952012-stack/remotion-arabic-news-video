@@ -45,7 +45,7 @@ const calculateVideoMetadata: CalculateMetadataFunction<VideoProps> = async ({
     } catch {
       // Fallback cleanly if voiceover.mp3 has not been downloaded yet during preview
       return {
-        durationInFrames: DEFAULT_DURATION_SECONDS * FPS,
+        durationInFrames: Math.ceil(DEFAULT_DURATION_SECONDS * FPS),
         props: {
           ...props,
           hasAudio: false,
@@ -55,7 +55,7 @@ const calculateVideoMetadata: CalculateMetadataFunction<VideoProps> = async ({
   }
 
   return {
-    durationInFrames: DEFAULT_DURATION_SECONDS * FPS,
+    durationInFrames: Math.ceil(DEFAULT_DURATION_SECONDS * FPS),
     props,
   };
 };
@@ -66,7 +66,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="ArabicReel"
         component={MainVideo}
-        durationInFrames={DEFAULT_DURATION_SECONDS * FPS}
+        durationInFrames={Math.ceil(DEFAULT_DURATION_SECONDS * FPS)}
         fps={FPS}
         width={1080}
         height={1920}
@@ -77,7 +77,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="ArabicLandscape"
         component={MainVideo}
-        durationInFrames={DEFAULT_DURATION_SECONDS * FPS}
+        durationInFrames={Math.ceil(DEFAULT_DURATION_SECONDS * FPS)}
         fps={FPS}
         width={1920}
         height={1080}
