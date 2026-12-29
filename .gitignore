@@ -1,0 +1,10 @@
+node_modules/
+out/
+dist/
+build/
+.remotion/
+.DS_Store
+*.log
+# Uncomment the next line if you don't want to commit downloaded audio files
+# public/voiceover.mp3
+public/audio-meta.json

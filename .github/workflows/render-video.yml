@@ -1,0 +1,192 @@
+name: Render Arabic Remotion Video
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: 'مقاس الفيديو (Composition)'
+        required: true
+        type: choice
+        default: ArabicReel
+        options:
+          - ArabicReel
+          - ArabicLandscape
+      audio_url:
+        description: 'رابط التحميل المباشر لملف MP3 من Google Drive'
+        required: false
+        type: string
+        default: 'https://drive.google.com/uc?export=download&id=1_0vp7LZkFthvUbq7-etJt4fCyx4Eo5ll'
+      enable_sfx:
+        description: 'تفعيل المؤثرات الصوتية (@remotion/sfx)'
+        required: false
+        type: boolean
+        default: true
+      sfx_volume:
+        description: 'مستوى المؤثرات الصوتية (0.0 إلى 1.0)'
+        required: false
+        type: string
+        default: '0.22'
+      crf:
+        description: 'جودة الضغط H.264 CRF (الأقل = جودة أعلى، المقترح 23)'
+        required: false
+        type: string
+        default: '23'
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'README.md'
+      - '**.md'
+
+jobs:
+  render:
+    name: Build & Export MP4
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      DEFAULT_AUDIO_URL: 'https://drive.google.com/uc?export=download&id=1_0vp7LZkFthvUbq7-etJt4fCyx4Eo5ll'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install system tools (ffmpeg, curl, file)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg curl file jq
+
+      - name: Install project dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Ensure Remotion headless browser
+        run: npx remotion browser ensure
+
+      - name: Download & validate MP3 audio from Google Drive
+        env:
+          INPUT_AUDIO_URL: ${{ github.event.inputs.audio_url }}
+        run: |
+          mkdir -p public out
+          TARGET_URL="${INPUT_AUDIO_URL:-$DEFAULT_AUDIO_URL}"
+
+          if [ -f "public/voiceover.mp3" ] && [ -z "${INPUT_AUDIO_URL}" ]; then
+            echo "Found committed public/voiceover.mp3 — using it directly."
+            DURATION_SEC="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/voiceover.mp3 | head -n1 || true)"
+            SIZE_BYTES="$(wc -c < public/voiceover.mp3 | tr -d ' ')"
+            jq -n --argjson dur "${DURATION_SEC:-null}" --argjson sz "${SIZE_BYTES:-0}" \
+              '{audioAvailable: true, durationSeconds: $dur, sizeBytes: $sz}' > out/audio-meta.json
+          else
+            chmod +x scripts/download-audio.sh
+            bash scripts/download-audio.sh "$TARGET_URL" public/voiceover.mp3 out/audio-meta.json
+          fi
+
+      - name: Build dynamic render props JSON
+        env:
+          INPUT_ENABLE_SFX: ${{ github.event.inputs.enable_sfx }}
+          INPUT_SFX_VOLUME: ${{ github.event.inputs.sfx_volume }}
+        run: |
+          ENABLE_SFX="${INPUT_ENABLE_SFX:-true}"
+          SFX_VOL="${INPUT_SFX_VOLUME:-0.22}"
+          DURATION="$(jq -r '.durationSeconds // empty' out/audio-meta.json)"
+
+          if [ -n "$DURATION" ]; then
+            jq -n \
+              --argjson hasAudio true \
+              --argjson audioDurationSeconds "$DURATION" \
+              --argjson enableSfx "$ENABLE_SFX" \
+              --argjson sfxVolume "$SFX_VOL" \
+              '{
+                audioFile: "voiceover.mp3",
+                hasAudio: $hasAudio,
+                audioDurationSeconds: $audioDurationSeconds,
+                enableSfx: $enableSfx,
+                sfxVolume: $sfxVolume
+              }' > out/render-props.json
+          else
+            jq -n \
+              --argjson hasAudio true \
+              --argjson enableSfx "$ENABLE_SFX" \
+              --argjson sfxVolume "$SFX_VOL" \
+              '{
+                audioFile: "voiceover.mp3",
+                hasAudio: $hasAudio,
+                enableSfx: $enableSfx,
+                sfxVolume: $sfxVolume
+              }' > out/render-props.json
+          fi
+
+          echo "Render props:"
+          cat out/render-props.json
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Render final MP4 video
+        env:
+          INPUT_COMP: ${{ github.event.inputs.composition }}
+          INPUT_CRF: ${{ github.event.inputs.crf }}
+        run: |
+          COMP="${INPUT_COMP:-ArabicReel}"
+          CRF="${INPUT_CRF:-23}"
+          echo "Rendering composition: $COMP (CRF=$CRF)"
+          npx remotion render src/index.ts "$COMP" out/final-video.mp4 \
+            --props=out/render-props.json \
+            --codec=h264 \
+            --pixel-format=yuv420p \
+            --audio-codec=aac \
+            --crf="$CRF"
+
+      - name: Upload final MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arabic-remotion-video-mp4
+          path: out/final-video.mp4
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish direct MP4 download to GitHub Release (latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMP: ${{ github.event.inputs.composition || 'ArabicReel' }}
+        run: |
+          set -euo pipefail
+          TAG="latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/final-video.mp4 --clobber
+          else
+            gh release create "$TAG" out/final-video.mp4 \
+              --title "آخر فيديو مُصدّر (MP4)" \
+              --notes "فيديو عربي RTL مُصدّر تلقائياً عبر Remotion و GitHub Actions (المقاس: ${COMP})." \
+              --latest
+          fi
+
+      - name: Inspect rendered MP4 & write summary
+        run: |
+          ls -lh out/final-video.mp4
+          VIDEO_INFO="$(ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 out/final-video.mp4 || true)"
+          DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/latest/final-video.mp4"
+          echo "Direct download URL: $DOWNLOAD_URL"
+          {
+            echo "## ✅ تم تصدير الفيديو بنجاح"
+            echo ""
+            echo "- **المقاس (Composition):** \`${{ github.event.inputs.composition || 'ArabicReel' }}\`"
+            echo "- **رابط التحميل المباشر (MP4):** [تحميل final-video.mp4](${DOWNLOAD_URL})"
+            echo ""
+            echo "\`\`\`"
+            echo "$VIDEO_INFO"
+            echo "\`\`\`"
+          } >> "$GITHUB_STEP_SUMMARY"
