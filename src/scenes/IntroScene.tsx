@@ -3,6 +3,7 @@ import {AbsoluteFill, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {TimeRange, VideoProps} from '../config';
 import {BODY_FONT, HEADING_FONT} from '../fonts';
 import {AccentRule, TypewriterText} from '../components/RtlText';
+import {WhiteboardCharacter} from '../components/WhiteboardCharacter';
 import {WhiteboardIllustration} from '../components/WhiteboardIllustration';
 
 interface IntroSceneProps {
@@ -46,6 +47,11 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
     ? Math.round(subtitleCue.endSeconds * fps)
     : Math.max(subtitleStart + 20, Math.round(durationInFrames * 0.78));
 
+  const speakingRanges: TimeRange[] = [
+    ...(titleCue ? [titleCue] : []),
+    ...(subtitleCue ? [subtitleCue] : []),
+  ];
+
   return (
     <AbsoluteFill
       dir="rtl"
@@ -62,10 +68,10 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
           flexDirection: 'column',
           alignItems: 'center',
           textAlign: 'center',
-          gap: isPortrait ? 34 : 24,
+          gap: isPortrait ? 32 : 24,
           width: '100%',
           maxWidth: isPortrait ? 920 : 1220,
-          padding: isPortrait ? '54px 48px' : '46px 64px',
+          padding: isPortrait ? '50px 44px' : '44px 60px',
           borderRadius: 36,
           backgroundColor: '#FFFFFF',
           border: `3px solid ${theme.textPrimary}1F`,
@@ -95,14 +101,34 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
           </span>
         </div>
 
-        <WhiteboardIllustration
-          kind="intro"
-          accent={theme.accent}
-          secondary={theme.accentSecondary}
-          ink={theme.textPrimary}
-          width={isPortrait ? 820 : 680}
-          height={isPortrait ? 330 : 250}
-        />
+        <div
+          style={{
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: isPortrait ? 20 : 28,
+          }}
+        >
+          <WhiteboardCharacter
+            role="presenter"
+            accent={theme.accent}
+            secondary={theme.accentSecondary}
+            ink={theme.textPrimary}
+            speakingRanges={speakingRanges}
+            variant="full"
+            size={isPortrait ? 210 : 185}
+          />
+          <WhiteboardIllustration
+            kind="intro"
+            accent={theme.accent}
+            secondary={theme.accentSecondary}
+            ink={theme.textPrimary}
+            width={isPortrait ? 600 : 540}
+            height={isPortrait ? 255 : 225}
+          />
+        </div>
 
         <TypewriterText
           text={title}

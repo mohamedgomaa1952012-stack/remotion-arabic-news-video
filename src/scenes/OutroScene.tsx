@@ -3,6 +3,7 @@ import {AbsoluteFill, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {TimeRange, VideoProps} from '../config';
 import {BODY_FONT, HEADING_FONT} from '../fonts';
 import {AccentRule, RevealBlock, TypewriterText} from '../components/RtlText';
+import {WhiteboardCharacter} from '../components/WhiteboardCharacter';
 import {WhiteboardIllustration} from '../components/WhiteboardIllustration';
 
 interface OutroSceneProps {
@@ -53,6 +54,10 @@ export const OutroScene: React.FC<OutroSceneProps> = ({
     config: {damping: 12, stiffness: 150},
   });
   const ctaPulse = 1 + 0.03 * Math.sin(frame * 0.16);
+  const speakingRanges: TimeRange[] = [
+    ...(titleCue ? [titleCue] : []),
+    ...(subtitleCue ? [subtitleCue] : []),
+  ];
 
   return (
     <AbsoluteFill
@@ -70,10 +75,10 @@ export const OutroScene: React.FC<OutroSceneProps> = ({
           flexDirection: 'column',
           alignItems: 'center',
           textAlign: 'center',
-          gap: isPortrait ? 30 : 22,
+          gap: isPortrait ? 28 : 22,
           width: '100%',
           maxWidth: isPortrait ? 900 : 1140,
-          padding: isPortrait ? '50px 44px' : '44px 58px',
+          padding: isPortrait ? '46px 42px' : '42px 54px',
           borderRadius: 36,
           backgroundColor: '#FFFFFF',
           border: `3px solid ${theme.textPrimary}1F`,
@@ -103,14 +108,34 @@ export const OutroScene: React.FC<OutroSceneProps> = ({
           </div>
         </RevealBlock>
 
-        <WhiteboardIllustration
-          kind="outro"
-          accent={theme.accent}
-          secondary={theme.accentSecondary}
-          ink={theme.textPrimary}
-          width={isPortrait ? 800 : 620}
-          height={isPortrait ? 320 : 240}
-        />
+        <div
+          style={{
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: isPortrait ? 20 : 28,
+          }}
+        >
+          <WhiteboardCharacter
+            role="outro_host"
+            accent={theme.accent}
+            secondary={theme.accentSecondary}
+            ink={theme.textPrimary}
+            speakingRanges={speakingRanges}
+            variant="full"
+            size={isPortrait ? 204 : 180}
+          />
+          <WhiteboardIllustration
+            kind="outro"
+            accent={theme.accent}
+            secondary={theme.accentSecondary}
+            ink={theme.textPrimary}
+            width={isPortrait ? 580 : 510}
+            height={isPortrait ? 248 : 220}
+          />
+        </div>
 
         <TypewriterText
           text={title}

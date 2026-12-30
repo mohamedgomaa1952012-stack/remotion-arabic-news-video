@@ -8,8 +8,19 @@ import {
   SegmentedTypewriterText,
   TypewriterText,
 } from '../components/RtlText';
-import {SceneIconBadge} from '../components/SceneIconBadge';
+import {
+  type CharacterRole,
+  WhiteboardCharacter,
+} from '../components/WhiteboardCharacter';
 import {WhiteboardIllustration} from '../components/WhiteboardIllustration';
+
+const ROLE_BY_ILLUSTRATION: Record<string, CharacterRole> = {
+  sports: 'athlete',
+  airport_music: 'traveler',
+  politics: 'official',
+  world_strike: 'reporter',
+  economy_weather: 'analyst',
+};
 
 interface HighlightSceneProps {
   data: HighlightSceneData;
@@ -55,6 +66,16 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
           },
         ];
 
+  const characterRole: CharacterRole =
+    (data.illustration && ROLE_BY_ILLUSTRATION[data.illustration]) || 'presenter';
+  const speakingRanges = [
+    ...(data.titleCue ? [data.titleCue] : []),
+    ...bodySegments.map((s) => ({
+      startSeconds: s.startSeconds,
+      endSeconds: s.endSeconds,
+    })),
+  ];
+
   const defaultPointGap = Math.floor(
     (durationInFrames * 0.55) / Math.max(1, data.points.length),
   );
@@ -78,7 +99,7 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
           opacity: cardOpacity,
           transform: `scale(${cardScale})`,
           borderRadius: isPortrait ? 38 : 32,
-          padding: isPortrait ? '44px 42px' : '46px 56px',
+          padding: isPortrait ? '42px 42px' : '46px 56px',
           backgroundColor: '#FFFFFF',
           border: `3px solid ${theme.textPrimary}1F`,
           boxShadow: '0 22px 54px rgba(26, 34, 48, 0.09)',
@@ -122,17 +143,17 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
             display: 'flex',
             flexDirection: isPortrait ? 'column' : 'row',
             alignItems: isPortrait ? 'stretch' : 'center',
-            gap: isPortrait ? 28 : 48,
+            gap: isPortrait ? 24 : 48,
             position: 'relative',
           }}
         >
-          {/* Whiteboard illustration + header row */}
+          {/* Whiteboard illustration + animated character row */}
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
               alignItems: isPortrait ? 'stretch' : 'center',
-              gap: isPortrait ? 22 : 20,
+              gap: isPortrait ? 20 : 20,
               minWidth: isPortrait ? undefined : 540,
               maxWidth: isPortrait ? undefined : 580,
             }}
@@ -143,22 +164,23 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'flex-start',
-                gap: 18,
+                gap: 20,
               }}
             >
-              <RevealBlock startFrame={3} offsetY={14}>
-                <SceneIconBadge
-                  icon={data.icon}
-                  color={accentColor}
-                  secondaryColor={secondaryColor}
-                  size={isPortrait ? 76 : 84}
-                />
-              </RevealBlock>
+              <WhiteboardCharacter
+                role={characterRole}
+                accent={accentColor}
+                secondary={secondaryColor}
+                ink={theme.textPrimary}
+                speakingRanges={speakingRanges}
+                variant="badge"
+                size={isPortrait ? 112 : 114}
+              />
 
               <RevealBlock startFrame={6} offsetY={12}>
                 <div
                   style={{
-                    padding: isPortrait ? '9px 22px' : '8px 20px',
+                    padding: isPortrait ? '10px 24px' : '9px 22px',
                     borderRadius: 999,
                     backgroundColor: `${accentColor}1A`,
                     border: `2px solid ${accentColor}66`,
@@ -168,7 +190,7 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
                   <span
                     style={{
                       fontFamily: HEADING_FONT,
-                      fontSize: isPortrait ? 26 : 22,
+                      fontSize: isPortrait ? 27 : 23,
                       fontWeight: 800,
                       color: accentColor,
                       letterSpacing: 0,
