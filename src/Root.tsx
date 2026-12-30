@@ -68,8 +68,8 @@ export const RemotionRoot: React.FC = () => {
         component={MainVideo}
         durationInFrames={Math.ceil(DEFAULT_DURATION_SECONDS * FPS)}
         fps={FPS}
-        width={1080}
-        height={1920}
+        width={720}
+        height={1280}
         schema={videoPropsSchema}
         defaultProps={defaultVideoProps}
         calculateMetadata={calculateVideoMetadata}

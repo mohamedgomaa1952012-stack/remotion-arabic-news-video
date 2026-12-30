@@ -12,12 +12,12 @@ export const SceneIconBadge: React.FC<SceneIconBadgeProps> = ({
   icon,
   color,
   secondaryColor,
-  size = 92,
+  size = 80,
 }) => {
   const strokeProps = {
     fill: 'none',
     stroke: color,
-    strokeWidth: 2.2,
+    strokeWidth: 2.5,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
   };
@@ -28,16 +28,16 @@ export const SceneIconBadge: React.FC<SceneIconBadgeProps> = ({
         width: size,
         height: size,
         borderRadius: Math.round(size * 0.28),
-        background: `linear-gradient(135deg, ${color}26 0%, ${secondaryColor}14 100%)`,
-        border: `1.5px solid ${color}55`,
-        boxShadow: `0 18px 42px ${color}22, inset 0 1px 0 rgba(255,255,255,0.22)`,
+        backgroundColor: `${color}18`,
+        border: `2.5px solid ${color}66`,
+        boxShadow: `0 6px 14px ${color}1A`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
       }}
     >
-      <svg width={Math.round(size * 0.48)} height={Math.round(size * 0.48)} viewBox="0 0 24 24">
+      <svg width={Math.round(size * 0.5)} height={Math.round(size * 0.5)} viewBox="0 0 24 24">
         {icon === 'spark' && (
           <path
             {...strokeProps}
@@ -60,7 +60,7 @@ export const SceneIconBadge: React.FC<SceneIconBadgeProps> = ({
           <>
             <circle {...strokeProps} cx="12" cy="12" r="8.5" />
             <circle {...strokeProps} cx="12" cy="12" r="4.5" />
-            <circle cx="12" cy="12" r="1.4" fill={secondaryColor} />
+            <circle cx="12" cy="12" r="1.5" fill={secondaryColor} />
           </>
         )}
       </svg>

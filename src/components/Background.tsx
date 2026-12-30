@@ -6,159 +6,130 @@ interface BackgroundProps {
   theme: VideoProps['theme'];
 }
 
-const PARTICLES = Array.from({length: 18}, (_, i) => ({
+const DOODLES = Array.from({length: 10}, (_, i) => ({
   id: i,
-  x: (i * 53 + 17) % 100,
-  y: (i * 37 + 11) % 100,
-  size: 3 + (i % 4) * 2,
-  speed: 0.35 + (i % 5) * 0.14,
-  phase: i * 1.15,
-  isGold: i % 3 === 0,
+  x: (i * 47 + 11) % 94,
+  y: (i * 31 + 9) % 92,
+  size: 10 + (i % 3) * 6,
+  isAccent: i % 2 === 0,
 }));
 
 export const Background: React.FC<BackgroundProps> = ({theme}) => {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const isPortrait = height > width;
-
-  const drift1X = Math.sin(frame * 0.011) * 70;
-  const drift1Y = Math.cos(frame * 0.009) * 55;
-  const drift2X = Math.cos(frame * 0.008) * 85;
-  const drift2Y = Math.sin(frame * 0.012) * 60;
-  const ringRotate = interpolate(frame, [0, 900], [0, 360]);
+  const drift = Math.sin(frame * 0.015) * 18;
+  const ringRotate = interpolate(frame, [0, 720], [0, 360]);
 
   return (
     <AbsoluteFill
       style={{
-        background: `radial-gradient(120% 90% at 85% 15%, ${theme.bgSecondary} 0%, ${theme.bgPrimary} 62%, #030912 100%)`,
+        background: `radial-gradient(125% 95% at 80% 10%, ${theme.bgPrimary} 0%, ${theme.bgSecondary} 100%)`,
         overflow: 'hidden',
       }}
     >
-      {/* Ambient emerald orb */}
+      {/* Subtle whiteboard dot-grid paper texture */}
       <div
         style={{
           position: 'absolute',
-          width: isPortrait ? 820 : 940,
-          height: isPortrait ? 820 : 940,
+          inset: -40,
+          backgroundImage: `radial-gradient(rgba(26, 34, 48, 0.11) 1.5px, transparent 1.5px)`,
+          backgroundSize: isPortrait ? '38px 38px' : '42px 42px',
+          transform: `translate3d(0, ${(frame * 0.22) % (isPortrait ? 38 : 42)}px, 0)`,
+        }}
+      />
+
+      {/* Soft highlighter wash top-right */}
+      <div
+        style={{
+          position: 'absolute',
+          width: isPortrait ? 680 : 760,
+          height: isPortrait ? 680 : 760,
           borderRadius: '50%',
-          top: isPortrait ? -200 : -280,
-          right: isPortrait ? -240 : -160,
-          background: `radial-gradient(circle, ${theme.accent}2E 0%, ${theme.accent}0D 42%, transparent 70%)`,
-          transform: `translate3d(${drift1X}px, ${drift1Y}px, 0)`,
+          top: isPortrait ? -260 : -320,
+          right: isPortrait ? -240 : -180,
+          background: `radial-gradient(circle, ${theme.accent}18 0%, transparent 68%)`,
+          transform: `translate3d(${drift}px, ${drift * 0.5}px, 0)`,
         }}
       />
 
-      {/* Ambient warm gold orb */}
+      {/* Soft highlighter wash bottom-left */}
       <div
         style={{
           position: 'absolute',
-          width: isPortrait ? 740 : 840,
-          height: isPortrait ? 740 : 840,
+          width: isPortrait ? 640 : 720,
+          height: isPortrait ? 640 : 720,
           borderRadius: '50%',
-          bottom: isPortrait ? -220 : -300,
-          left: isPortrait ? -240 : -140,
-          background: `radial-gradient(circle, ${theme.accentSecondary}26 0%, ${theme.accentSecondary}09 45%, transparent 70%)`,
-          transform: `translate3d(${drift2X}px, ${drift2Y}px, 0)`,
+          bottom: isPortrait ? -260 : -300,
+          left: isPortrait ? -240 : -160,
+          background: `radial-gradient(circle, ${theme.accentSecondary}1A 0%, transparent 68%)`,
+          transform: `translate3d(${-drift}px, ${-drift * 0.4}px, 0)`,
         }}
       />
 
-      {/* Subtle architectural grid */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: -60,
-          opacity: 0.14,
-          backgroundImage: `
-            linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)
-          `,
-          backgroundSize: isPortrait ? '72px 72px' : '84px 84px',
-          transform: `translate3d(0, ${(frame * 0.28) % (isPortrait ? 72 : 84)}px, 0)`,
-          maskImage:
-            'radial-gradient(ellipse 80% 75% at 50% 50%, black 35%, transparent 100%)',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 80% 75% at 50% 50%, black 35%, transparent 100%)',
-        }}
-      />
-
-      {/* Subtle geometric 8-point inspired rotating ring */}
+      {/* Subtle sketch ring watermark */}
       <svg
-        width={isPortrait ? 900 : 1020}
-        height={isPortrait ? 900 : 1020}
+        width={isPortrait ? 860 : 940}
+        height={isPortrait ? 860 : 940}
         viewBox="0 0 600 600"
         style={{
           position: 'absolute',
           top: '50%',
           left: '50%',
           opacity: 0.08,
-          transform: `translate(-50%, -50%) rotate(${ringRotate * 0.18}deg)`,
+          transform: `translate(-50%, -50%) rotate(${ringRotate * 0.08}deg)`,
           pointerEvents: 'none',
         }}
       >
         <circle
           cx="300"
           cy="300"
-          r="245"
+          r="250"
           fill="none"
-          stroke={theme.accent}
-          strokeWidth="1.2"
-          strokeDasharray="10 14"
-        />
-        <rect
-          x="130"
-          y="130"
-          width="340"
-          height="340"
-          fill="none"
-          stroke={theme.accentSecondary}
-          strokeWidth="1"
-          rx="18"
-        />
-        <rect
-          x="130"
-          y="130"
-          width="340"
-          height="340"
-          fill="none"
-          stroke={theme.accent}
-          strokeWidth="1"
-          rx="18"
-          transform="rotate(45 300 300)"
+          stroke={theme.textPrimary}
+          strokeWidth="2"
+          strokeDasharray="14 14"
         />
       </svg>
 
-      {/* Drifting soft particles */}
-      {PARTICLES.map((p) => {
-        const yOffset = Math.sin(frame * 0.025 * p.speed + p.phase) * 26;
-        const xOffset = Math.cos(frame * 0.02 * p.speed + p.phase) * 18;
-        const opacity = 0.22 + 0.28 * ((Math.sin(frame * 0.04 + p.phase) + 1) / 2);
-
+      {/* Minimal whiteboard plus / circle doodles */}
+      {DOODLES.map((d) => {
+        const yOff = Math.sin(frame * 0.03 + d.id) * 10;
+        const color = d.isAccent ? theme.accent : theme.accentSecondary;
         return (
-          <div
-            key={p.id}
+          <svg
+            key={d.id}
+            width={d.size * 2}
+            height={d.size * 2}
+            viewBox="0 0 24 24"
             style={{
               position: 'absolute',
-              left: `${p.x}%`,
-              top: `${p.y}%`,
-              width: p.size,
-              height: p.size,
-              borderRadius: '50%',
-              backgroundColor: p.isGold ? theme.accentSecondary : theme.accent,
-              opacity,
-              boxShadow: `0 0 ${p.size * 3}px ${p.isGold ? theme.accentSecondary : theme.accent}`,
-              transform: `translate3d(${xOffset}px, ${yOffset}px, 0)`,
+              left: `${d.x}%`,
+              top: `${d.y}%`,
+              opacity: 0.22,
+              transform: `translate3d(0, ${yOff}px, 0)`,
             }}
-          />
+          >
+            {d.id % 2 === 0 ? (
+              <path
+                d="M12 4 V20 M4 12 H20"
+                stroke={color}
+                strokeWidth="2.6"
+                strokeLinecap="round"
+              />
+            ) : (
+              <circle
+                cx="12"
+                cy="12"
+                r="7"
+                fill="none"
+                stroke={color}
+                strokeWidth="2.4"
+              />
+            )}
+          </svg>
         );
       })}
-
-      {/* Soft vignette */}
-      <AbsoluteFill
-        style={{
-          background:
-            'radial-gradient(ellipse 90% 85% at 50% 50%, transparent 52%, rgba(2, 6, 14, 0.58) 100%)',
-        }}
-      />
     </AbsoluteFill>
   );
 };

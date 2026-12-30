@@ -10,7 +10,7 @@ interface SceneChromeProps {
   theme: VideoProps['theme'];
 }
 
-const BAR_COUNT = 16;
+const BAR_COUNT = 14;
 
 export const SceneChrome: React.FC<SceneChromeProps> = ({
   brandTag,
@@ -21,9 +21,9 @@ export const SceneChrome: React.FC<SceneChromeProps> = ({
   const frame = useCurrentFrame();
   const {durationInFrames, width, height} = useVideoConfig();
   const isPortrait = height > width;
-  const padX = isPortrait ? 64 : 88;
-  const padTop = isPortrait ? 86 : 52;
-  const padBottom = isPortrait ? 82 : 48;
+  const padX = isPortrait ? 58 : 84;
+  const padTop = isPortrait ? 86 : 44;
+  const padBottom = isPortrait ? 96 : 42;
 
   const progress = Math.max(0, Math.min(1, frame / Math.max(1, durationInFrames - 1)));
   const currentNum = String(sceneIndex + 1).padStart(2, '0');
@@ -43,24 +43,25 @@ export const SceneChrome: React.FC<SceneChromeProps> = ({
         padding: `${padTop}px ${padX}px ${padBottom}px`,
       }}
     >
-      {/* Top editorial header */}
+      {/* Top whiteboard header */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 20,
+          gap: 18,
         }}
       >
         <div
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 14,
-            padding: isPortrait ? '12px 24px' : '10px 22px',
+            gap: 12,
+            padding: isPortrait ? '11px 24px' : '9px 22px',
             borderRadius: 999,
-            backgroundColor: 'rgba(13, 28, 48, 0.82)',
-            border: '1px solid rgba(255,255,255,0.14)',
+            backgroundColor: '#FFFFFF',
+            border: `2.5px solid ${theme.textPrimary}22`,
+            boxShadow: '0 6px 18px rgba(26, 34, 48, 0.08)',
           }}
         >
           <span
@@ -69,15 +70,14 @@ export const SceneChrome: React.FC<SceneChromeProps> = ({
               height: 11,
               borderRadius: '50%',
               backgroundColor: theme.accent,
-              boxShadow: `0 0 12px ${theme.accent}`,
-              opacity: 0.75 + 0.25 * Math.sin(frame * 0.14),
+              opacity: 0.72 + 0.28 * Math.sin(frame * 0.18),
             }}
           />
           <span
             style={{
               fontFamily: HEADING_FONT,
-              fontSize: isPortrait ? 26 : 22,
-              fontWeight: 700,
+              fontSize: isPortrait ? 25 : 21,
+              fontWeight: 800,
               color: theme.textPrimary,
               letterSpacing: 0,
             }}
@@ -90,13 +90,14 @@ export const SceneChrome: React.FC<SceneChromeProps> = ({
           dir="ltr"
           style={{
             fontFamily: BODY_FONT,
-            fontSize: isPortrait ? 24 : 20,
+            fontSize: isPortrait ? 23 : 19,
             fontWeight: 700,
             color: theme.textMuted,
-            padding: '10px 18px',
+            padding: '9px 18px',
             borderRadius: 999,
-            backgroundColor: 'rgba(255,255,255,0.04)',
-            border: '1px solid rgba(255,255,255,0.1)',
+            backgroundColor: '#FFFFFF',
+            border: `2px solid ${theme.textPrimary}1F`,
+            boxShadow: '0 4px 12px rgba(26, 34, 48, 0.06)',
           }}
         >
           <span style={{color: theme.accent}}>{currentNum}</span>
@@ -104,23 +105,22 @@ export const SceneChrome: React.FC<SceneChromeProps> = ({
         </div>
       </div>
 
-      {/* Bottom progress & minimal equalizer */}
-      <div style={{display: 'flex', flexDirection: 'column', gap: 18}}>
+      {/* Bottom progress & minimal ink equalizer */}
+      <div style={{display: 'flex', flexDirection: 'column', gap: 14}}>
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 16,
+            gap: 14,
           }}
         >
-          {/* Minimal animated audio bars */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: 6,
-              height: 30,
+              height: 28,
             }}
           >
             {Array.from({length: BAR_COUNT}, (_, i) => {
@@ -128,18 +128,18 @@ export const SceneChrome: React.FC<SceneChromeProps> = ({
                 0.28 +
                 0.72 *
                   Math.abs(
-                    Math.sin(frame * 0.16 + i * 0.55) *
-                      Math.cos(frame * 0.07 + i * 0.35),
+                    Math.sin(frame * 0.2 + i * 0.55) *
+                      Math.cos(frame * 0.09 + i * 0.35),
                   );
               return (
                 <div
                   key={i}
                   style={{
                     width: 4,
-                    height: Math.round(6 + wave * 22),
+                    height: Math.round(6 + wave * 20),
                     borderRadius: 999,
                     background: `linear-gradient(180deg, ${theme.accent} 0%, ${theme.accentSecondary} 100%)`,
-                    opacity: 0.72,
+                    opacity: 0.85,
                   }}
                 />
               );
@@ -150,9 +150,9 @@ export const SceneChrome: React.FC<SceneChromeProps> = ({
             dir="ltr"
             style={{
               fontFamily: BODY_FONT,
-              fontSize: isPortrait ? 21 : 18,
+              fontSize: isPortrait ? 20 : 17,
               color: theme.textMuted,
-              fontWeight: 500,
+              fontWeight: 700,
             }}
           >
             {Math.round(progress * 100)}%
@@ -163,9 +163,9 @@ export const SceneChrome: React.FC<SceneChromeProps> = ({
         <div
           style={{
             width: '100%',
-            height: 6,
+            height: 8,
             borderRadius: 999,
-            backgroundColor: 'rgba(255,255,255,0.12)',
+            backgroundColor: 'rgba(26, 34, 48, 0.12)',
             overflow: 'hidden',
           }}
         >
@@ -175,7 +175,6 @@ export const SceneChrome: React.FC<SceneChromeProps> = ({
               height: '100%',
               borderRadius: 999,
               background: `linear-gradient(270deg, ${theme.accent} 0%, ${theme.accentSecondary} 100%)`,
-              boxShadow: `0 0 14px ${theme.accent}88`,
               transform: `scaleX(${progress})`,
               transformOrigin: 'right center',
             }}

@@ -18,8 +18,12 @@ import {IntroScene} from './scenes/IntroScene';
 import {OutroScene} from './scenes/OutroScene';
 
 export const MainVideo: React.FC<VideoProps> = (props) => {
-  const {durationInFrames} = useVideoConfig();
+  const {durationInFrames, width, height} = useVideoConfig();
   const frame = useCurrentFrame();
+  const isPortrait = height > width;
+  const logicalWidth = isPortrait ? 1080 : width;
+  const logicalHeight = isPortrait ? 1920 : height;
+  const visualScale = isPortrait ? width / logicalWidth : 1;
 
   const weights = [
     props.introWeight,
@@ -46,62 +50,80 @@ export const MainVideo: React.FC<VideoProps> = (props) => {
   }
 
   return (
-    <AbsoluteFill dir="rtl" lang="ar" style={{backgroundColor: props.theme.bgPrimary}}>
-      <Background theme={props.theme} />
+    <AbsoluteFill
+      dir="rtl"
+      lang="ar"
+      style={{backgroundColor: props.theme.bgPrimary, overflow: 'hidden'}}
+    >
+      {/* Scale logical 1080x1920 portrait canvas uniformly into 720x1280 for Shorts */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: logicalWidth,
+          height: logicalHeight,
+          transform: `scale(${visualScale})`,
+          transformOrigin: 'top left',
+          overflow: 'hidden',
+        }}
+      >
+        <Background theme={props.theme} />
 
-      <TransitionSeries>
-        {/* Intro */}
-        <TransitionSeries.Sequence durationInFrames={sceneDurations[0]}>
-          <IntroScene
-            badge={props.introBadge}
-            title={props.introTitle}
-            subtitle={props.introSubtitle}
-            titleCue={props.introTitleCue}
-            subtitleCue={props.introSubtitleCue}
-            theme={props.theme}
-          />
-        </TransitionSeries.Sequence>
-
-        {/* Highlight Scenes */}
-        {props.scenes.map((scene, idx) => (
-          <React.Fragment key={`scene-${idx}`}>
-            <TransitionSeries.Transition
-              presentation={slide({direction: 'from-left'})}
-              timing={linearTiming({durationInFrames: effectiveTransition})}
+        <TransitionSeries>
+          {/* Intro */}
+          <TransitionSeries.Sequence durationInFrames={sceneDurations[0]}>
+            <IntroScene
+              badge={props.introBadge}
+              title={props.introTitle}
+              subtitle={props.introSubtitle}
+              titleCue={props.introTitleCue}
+              subtitleCue={props.introSubtitleCue}
+              theme={props.theme}
             />
-            <TransitionSeries.Sequence durationInFrames={sceneDurations[idx + 1]}>
-              <HighlightScene data={scene} index={idx} theme={props.theme} />
-            </TransitionSeries.Sequence>
-          </React.Fragment>
-        ))}
+          </TransitionSeries.Sequence>
 
-        {/* Outro */}
-        <TransitionSeries.Transition
-          presentation={fade()}
-          timing={linearTiming({durationInFrames: effectiveTransition})}
-        />
-        <TransitionSeries.Sequence
-          durationInFrames={sceneDurations[sceneDurations.length - 1]}
-        >
-          <OutroScene
-            badge={props.outroBadge}
-            title={props.outroTitle}
-            subtitle={props.outroSubtitle}
-            cta={props.outroCta}
-            titleCue={props.outroTitleCue}
-            subtitleCue={props.outroSubtitleCue}
-            ctaStartSeconds={props.outroCtaStartSeconds}
-            theme={props.theme}
+          {/* Highlight Scenes */}
+          {props.scenes.map((scene, idx) => (
+            <React.Fragment key={`scene-${idx}`}>
+              <TransitionSeries.Transition
+                presentation={slide({direction: 'from-left'})}
+                timing={linearTiming({durationInFrames: effectiveTransition})}
+              />
+              <TransitionSeries.Sequence durationInFrames={sceneDurations[idx + 1]}>
+                <HighlightScene data={scene} index={idx} theme={props.theme} />
+              </TransitionSeries.Sequence>
+            </React.Fragment>
+          ))}
+
+          {/* Outro */}
+          <TransitionSeries.Transition
+            presentation={fade()}
+            timing={linearTiming({durationInFrames: effectiveTransition})}
           />
-        </TransitionSeries.Sequence>
-      </TransitionSeries>
+          <TransitionSeries.Sequence
+            durationInFrames={sceneDurations[sceneDurations.length - 1]}
+          >
+            <OutroScene
+              badge={props.outroBadge}
+              title={props.outroTitle}
+              subtitle={props.outroSubtitle}
+              cta={props.outroCta}
+              titleCue={props.outroTitleCue}
+              subtitleCue={props.outroSubtitleCue}
+              ctaStartSeconds={props.outroCtaStartSeconds}
+              theme={props.theme}
+            />
+          </TransitionSeries.Sequence>
+        </TransitionSeries>
 
-      <SceneChrome
-        brandTag={props.brandTag}
-        sceneIndex={activeSceneIndex}
-        totalScenes={sceneDurations.length}
-        theme={props.theme}
-      />
+        <SceneChrome
+          brandTag={props.brandTag}
+          sceneIndex={activeSceneIndex}
+          totalScenes={sceneDurations.length}
+          theme={props.theme}
+        />
+      </div>
 
       {/* Main voiceover MP3 (downloaded into public/voiceover.mp3 during workflow) */}
       {props.hasAudio && (

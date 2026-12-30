@@ -9,6 +9,7 @@ import {
   TypewriterText,
 } from '../components/RtlText';
 import {SceneIconBadge} from '../components/SceneIconBadge';
+import {WhiteboardIllustration} from '../components/WhiteboardIllustration';
 
 interface HighlightSceneProps {
   data: HighlightSceneData;
@@ -30,18 +31,18 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
     fps,
     config: {damping: 17, stiffness: 125, mass: 0.9},
   });
-  const cardScale = interpolate(cardProgress, [0, 1], [0.94, 1]);
-  const cardOpacity = interpolate(cardProgress, [0, 0.7, 1], [0, 0.9, 1]);
+  const cardScale = interpolate(cardProgress, [0, 1], [0.95, 1]);
+  const cardOpacity = interpolate(cardProgress, [0, 0.7, 1], [0, 0.92, 1]);
 
   const accentColor = index % 2 === 0 ? theme.accent : theme.accentSecondary;
   const secondaryColor = index % 2 === 0 ? theme.accentSecondary : theme.accent;
 
   const titleStart = data.titleCue
     ? Math.round(data.titleCue.startSeconds * fps)
-    : 7;
+    : 6;
   const titleEnd = data.titleCue
     ? Math.round(data.titleCue.endSeconds * fps)
-    : Math.max(titleStart + 24, Math.floor(durationInFrames * 0.16));
+    : Math.max(titleStart + 20, Math.floor(durationInFrames * 0.16));
 
   const bodySegments =
     data.bodySegments && data.bodySegments.length > 0
@@ -57,7 +58,7 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
   const defaultPointGap = Math.floor(
     (durationInFrames * 0.55) / Math.max(1, data.points.length),
   );
-  const pointBaseFrame = Math.min(34, Math.floor(durationInFrames * 0.24));
+  const pointBaseFrame = Math.min(28, Math.floor(durationInFrames * 0.24));
 
   return (
     <AbsoluteFill
@@ -66,50 +67,49 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
       style={{
         alignItems: 'center',
         justifyContent: 'center',
-        padding: isPortrait ? '0 64px' : '0 130px',
+        padding: isPortrait ? '155px 54px 175px' : '82px 110px',
       }}
     >
-      {/* Glassmorphic RTL content card */}
+      {/* Crisp whiteboard RTL content card */}
       <div
         style={{
           width: '100%',
-          maxWidth: isPortrait ? 950 : 1440,
+          maxWidth: isPortrait ? 960 : 1520,
           opacity: cardOpacity,
           transform: `scale(${cardScale})`,
-          borderRadius: isPortrait ? 44 : 38,
-          padding: isPortrait ? '64px 56px' : '64px 76px',
-          background:
-            'linear-gradient(150deg, rgba(16, 33, 56, 0.9) 0%, rgba(9, 21, 38, 0.86) 100%)',
-          border: `1.5px solid rgba(255,255,255,0.14)`,
-          boxShadow: `0 28px 80px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.16)`,
+          borderRadius: isPortrait ? 38 : 32,
+          padding: isPortrait ? '44px 42px' : '46px 56px',
+          backgroundColor: '#FFFFFF',
+          border: `3px solid ${theme.textPrimary}1F`,
+          boxShadow: '0 22px 54px rgba(26, 34, 48, 0.09)',
           position: 'relative',
           overflow: 'hidden',
         }}
       >
-        {/* Top RTL accent edge strip */}
+        {/* Top RTL marker edge strip */}
         <div
           style={{
             position: 'absolute',
             top: 0,
             right: 0,
             left: 0,
-            height: 5,
-            background: `linear-gradient(270deg, ${accentColor} 0%, ${secondaryColor} 55%, transparent 100%)`,
+            height: 7,
+            background: `linear-gradient(270deg, ${accentColor} 0%, ${secondaryColor} 60%, transparent 100%)`,
           }}
         />
 
-        {/* Decorative subtle scene index watermark on far top-left */}
+        {/* Subtle scene index watermark on far top-left */}
         <div
           dir="ltr"
           style={{
             position: 'absolute',
-            top: isPortrait ? 44 : 26,
-            left: isPortrait ? 44 : 52,
+            top: isPortrait ? 28 : 20,
+            left: isPortrait ? 34 : 42,
             fontFamily: HEADING_FONT,
-            fontSize: isPortrait ? 120 : 156,
+            fontSize: isPortrait ? 88 : 112,
             fontWeight: 900,
             lineHeight: 1,
-            color: 'rgba(255,255,255,0.05)',
+            color: 'rgba(26, 34, 48, 0.07)',
             userSelect: 'none',
             pointerEvents: 'none',
           }}
@@ -122,53 +122,74 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
             display: 'flex',
             flexDirection: isPortrait ? 'column' : 'row',
             alignItems: isPortrait ? 'stretch' : 'center',
-            gap: isPortrait ? 40 : 64,
+            gap: isPortrait ? 28 : 48,
             position: 'relative',
           }}
         >
-          {/* Icon + badge column */}
+          {/* Whiteboard illustration + header row */}
           <div
             style={{
               display: 'flex',
-              flexDirection: isPortrait ? 'row' : 'column',
-              alignItems: 'center',
-              justifyContent: isPortrait ? 'flex-start' : 'center',
-              gap: 24,
-              minWidth: isPortrait ? undefined : 220,
+              flexDirection: 'column',
+              alignItems: isPortrait ? 'stretch' : 'center',
+              gap: isPortrait ? 22 : 20,
+              minWidth: isPortrait ? undefined : 540,
+              maxWidth: isPortrait ? undefined : 580,
             }}
           >
-            <RevealBlock startFrame={4} offsetY={18}>
-              <SceneIconBadge
-                icon={data.icon}
-                color={accentColor}
-                secondaryColor={secondaryColor}
-                size={isPortrait ? 98 : 128}
-              />
-            </RevealBlock>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'flex-start',
+                gap: 18,
+              }}
+            >
+              <RevealBlock startFrame={3} offsetY={14}>
+                <SceneIconBadge
+                  icon={data.icon}
+                  color={accentColor}
+                  secondaryColor={secondaryColor}
+                  size={isPortrait ? 76 : 84}
+                />
+              </RevealBlock>
 
-            <RevealBlock startFrame={8} offsetY={14}>
-              <div
-                style={{
-                  padding: isPortrait ? '10px 24px' : '9px 22px',
-                  borderRadius: 999,
-                  backgroundColor: `${accentColor}1F`,
-                  border: `1px solid ${accentColor}66`,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <span
+              <RevealBlock startFrame={6} offsetY={12}>
+                <div
                   style={{
-                    fontFamily: HEADING_FONT,
-                    fontSize: isPortrait ? 26 : 22,
-                    fontWeight: 700,
-                    color: accentColor,
-                    letterSpacing: 0,
+                    padding: isPortrait ? '9px 22px' : '8px 20px',
+                    borderRadius: 999,
+                    backgroundColor: `${accentColor}1A`,
+                    border: `2px solid ${accentColor}66`,
+                    whiteSpace: 'nowrap',
                   }}
                 >
-                  {data.badge}
-                </span>
-              </div>
-            </RevealBlock>
+                  <span
+                    style={{
+                      fontFamily: HEADING_FONT,
+                      fontSize: isPortrait ? 26 : 22,
+                      fontWeight: 800,
+                      color: accentColor,
+                      letterSpacing: 0,
+                    }}
+                  >
+                    {data.badge}
+                  </span>
+                </div>
+              </RevealBlock>
+            </div>
+
+            {data.illustration && (
+              <WhiteboardIllustration
+                kind={data.illustration}
+                accent={accentColor}
+                secondary={secondaryColor}
+                ink={theme.textPrimary}
+                width={isPortrait ? 876 : 560}
+                height={isPortrait ? 350 : 280}
+              />
+            )}
           </div>
 
           {/* RTL Typography block */}
@@ -179,7 +200,7 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
               flexDirection: 'column',
               alignItems: 'flex-start',
               textAlign: 'right',
-              gap: isPortrait ? 28 : 22,
+              gap: isPortrait ? 22 : 18,
             }}
           >
             <TypewriterText
@@ -190,12 +211,12 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
               accentLastWord
               accentColor={accentColor}
               cursorColor={accentColor}
-              keepCursorAfterEndFrames={12}
+              keepCursorAfterEndFrames={10}
               style={{
                 fontFamily: HEADING_FONT,
-                fontSize: isPortrait ? 66 : 62,
-                fontWeight: 800,
-                lineHeight: 1.3,
+                fontSize: isPortrait ? 56 : 52,
+                fontWeight: 900,
+                lineHeight: 1.32,
                 color: theme.textPrimary,
               }}
             />
@@ -203,9 +224,9 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
             <AccentRule
               color={accentColor}
               secondaryColor={secondaryColor}
-              width={isPortrait ? 160 : 180}
+              width={isPortrait ? 150 : 170}
               height={5}
-              startFrame={Math.max(10, titleStart + 8)}
+              startFrame={Math.max(8, titleStart + 6)}
               align="right"
             />
 
@@ -213,12 +234,12 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
               segments={bodySegments}
               align="right"
               cursorColor={accentColor}
-              keepCursorAfterEndFrames={28}
+              keepCursorAfterEndFrames={22}
               style={{
                 fontFamily: BODY_FONT,
-                fontSize: isPortrait ? 38 : 31,
-                fontWeight: 500,
-                lineHeight: 1.72,
+                fontSize: isPortrait ? 35 : 28,
+                fontWeight: 700,
+                lineHeight: 1.68,
                 color: theme.textMuted,
               }}
             />
@@ -229,8 +250,8 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
                 style={{
                   display: 'flex',
                   flexWrap: 'wrap',
-                  gap: 16,
-                  marginTop: 10,
+                  gap: 12,
+                  marginTop: 6,
                 }}
               >
                 {data.points.map((point, pIdx) => {
@@ -243,7 +264,7 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
                     fps,
                     config: {damping: 15, stiffness: 160},
                   });
-                  const pX = interpolate(pProgress, [0, 1], [28, 0]);
+                  const pX = interpolate(pProgress, [0, 1], [24, 0]);
                   const pOpacity = interpolate(pProgress, [0, 0.7, 1], [0, 0.9, 1]);
 
                   return (
@@ -252,11 +273,11 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 12,
-                        padding: isPortrait ? '14px 26px' : '11px 22px',
+                        gap: 10,
+                        padding: isPortrait ? '11px 22px' : '9px 18px',
                         borderRadius: 999,
-                        backgroundColor: 'rgba(255,255,255,0.06)',
-                        border: `1px solid ${accentColor}44`,
+                        backgroundColor: `${accentColor}12`,
+                        border: `2px solid ${accentColor}55`,
                         opacity: pOpacity,
                         transform: `translate3d(${pX}px, 0, 0)`,
                       }}
@@ -267,22 +288,21 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({
                           height: 10,
                           borderRadius: '50%',
                           backgroundColor: secondaryColor,
-                          boxShadow: `0 0 10px ${secondaryColor}`,
                           flexShrink: 0,
                         }}
                       />
                       <TypewriterText
                         text={point}
                         startFrame={pStart + 2}
-                        endFrame={pStart + 24}
+                        endFrame={pStart + 20}
                         align="right"
                         showCursor={false}
                         style={{
                           width: 'auto',
                           whiteSpace: 'nowrap',
                           fontFamily: BODY_FONT,
-                          fontSize: isPortrait ? 28 : 23,
-                          fontWeight: 700,
+                          fontSize: isPortrait ? 25 : 21,
+                          fontWeight: 800,
                           color: theme.textPrimary,
                         }}
                       />

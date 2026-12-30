@@ -8,11 +8,20 @@ export const DEFAULT_AUDIO_URL =
 
 export const DEFAULT_AUDIO_FILE = 'voiceover.mp3';
 export const DEFAULT_DURATION_SECONDS = 111.673469;
-export const FPS = 30;
-export const TRANSITION_FRAMES = 15;
+export const FPS = 24;
+export const TRANSITION_FRAMES = 12;
 
 export const sceneIconSchema = z.enum(['spark', 'bolt', 'shield', 'target']);
 export type SceneIcon = z.infer<typeof sceneIconSchema>;
+
+export const illustrationKeySchema = z.enum([
+  'sports',
+  'airport_music',
+  'politics',
+  'world_strike',
+  'economy_weather',
+]);
+export type IllustrationKey = z.infer<typeof illustrationKeySchema>;
 
 export const timeRangeSchema = z.object({
   startSeconds: z.number().nonnegative(),
@@ -35,6 +44,7 @@ export const highlightSceneSchema = z.object({
   body: z.string(),
   points: z.array(z.string()).default([]),
   icon: sceneIconSchema.default('spark'),
+  illustration: illustrationKeySchema.optional(),
   /** الوزن النسبي لمدة المشهد (مضبوط بالثواني لتوقيت التعليق الصوتي الفعلي) */
   weight: z.number().positive().default(1),
   /** توقيت كتابة العنوان بنظام الآلة الكاتبة (بالثواني داخل المشهد) */
@@ -132,6 +142,7 @@ export const defaultVideoProps: VideoProps = {
       ],
       pointStartSeconds: [1.2, 7.0, 13.2],
       icon: 'bolt',
+      illustration: 'sports',
       weight: 19,
     },
     {
@@ -157,6 +168,7 @@ export const defaultVideoProps: VideoProps = {
       ],
       pointStartSeconds: [8.0, 15.5],
       icon: 'spark',
+      illustration: 'airport_music',
       weight: 23,
     },
     {
@@ -182,6 +194,7 @@ export const defaultVideoProps: VideoProps = {
       ],
       pointStartSeconds: [4.2, 9.8],
       icon: 'shield',
+      illustration: 'politics',
       weight: 16,
     },
     {
@@ -207,6 +220,7 @@ export const defaultVideoProps: VideoProps = {
       ],
       pointStartSeconds: [5.8, 15.0],
       icon: 'target',
+      illustration: 'world_strike',
       weight: 20,
     },
     {
@@ -232,6 +246,7 @@ export const defaultVideoProps: VideoProps = {
       ],
       pointStartSeconds: [4.0, 10.5],
       icon: 'spark',
+      illustration: 'economy_weather',
       weight: 15,
     },
   ],
@@ -244,13 +259,13 @@ export const defaultVideoProps: VideoProps = {
   outroSubtitleCue: {startSeconds: 5.2, endSeconds: 9.2},
   outroCtaStartSeconds: 7.0,
   theme: {
-    bgPrimary: '#06111F',
-    bgSecondary: '#0E243B',
-    accent: '#2EE6A6',
-    accentSecondary: '#F5C451',
-    textPrimary: '#F8FAFC',
-    textMuted: '#B6C6D8',
-    surface: 'rgba(255, 255, 255, 0.06)',
+    bgPrimary: '#FAF8F2',
+    bgSecondary: '#F1ECE1',
+    accent: '#0F9F75',
+    accentSecondary: '#D97706',
+    textPrimary: '#1A2230',
+    textMuted: '#475569',
+    surface: '#FFFFFF',
   },
   audioFile: DEFAULT_AUDIO_FILE,
   audioUrl: DEFAULT_AUDIO_URL,

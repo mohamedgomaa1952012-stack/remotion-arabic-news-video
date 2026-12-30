@@ -1,8 +1,9 @@
 import React from 'react';
-import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {TimeRange, VideoProps} from '../config';
 import {BODY_FONT, HEADING_FONT} from '../fonts';
 import {AccentRule, TypewriterText} from '../components/RtlText';
+import {WhiteboardIllustration} from '../components/WhiteboardIllustration';
 
 interface IntroSceneProps {
   badge: string;
@@ -30,23 +31,20 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
     fps,
     config: {damping: 14, stiffness: 160},
   });
-  const floatY = Math.sin(frame * 0.05) * 6;
-  const ringOpacity = interpolate(frame, [0, 18], [0, 0.7], {
-    extrapolateRight: 'clamp',
-  });
+  const floatY = Math.sin(frame * 0.06) * 5;
 
   const titleStart = titleCue
     ? Math.round(titleCue.startSeconds * fps)
     : Math.round(0.2 * fps);
   const titleEnd = titleCue
     ? Math.round(titleCue.endSeconds * fps)
-    : Math.max(titleStart + 20, Math.round(durationInFrames * 0.42));
+    : Math.max(titleStart + 18, Math.round(durationInFrames * 0.42));
   const subtitleStart = subtitleCue
     ? Math.round(subtitleCue.startSeconds * fps)
     : Math.round(durationInFrames * 0.34);
   const subtitleEnd = subtitleCue
     ? Math.round(subtitleCue.endSeconds * fps)
-    : Math.max(subtitleStart + 24, Math.round(durationInFrames * 0.78));
+    : Math.max(subtitleStart + 20, Math.round(durationInFrames * 0.78));
 
   return (
     <AbsoluteFill
@@ -55,48 +53,40 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
       style={{
         alignItems: 'center',
         justifyContent: 'center',
-        padding: isPortrait ? '0 76px' : '0 160px',
+        padding: isPortrait ? '150px 64px 170px' : '80px 140px',
       }}
     >
-      {/* Subtle hero glow halo behind headline */}
-      <div
-        style={{
-          position: 'absolute',
-          width: isPortrait ? 680 : 820,
-          height: isPortrait ? 680 : 480,
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${theme.accent}22 0%, transparent 68%)`,
-          opacity: ringOpacity,
-          pointerEvents: 'none',
-        }}
-      />
-
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           textAlign: 'center',
-          gap: isPortrait ? 34 : 26,
-          maxWidth: isPortrait ? 920 : 1260,
+          gap: isPortrait ? 34 : 24,
+          width: '100%',
+          maxWidth: isPortrait ? 920 : 1220,
+          padding: isPortrait ? '54px 48px' : '46px 64px',
+          borderRadius: 36,
+          backgroundColor: '#FFFFFF',
+          border: `3px solid ${theme.textPrimary}1F`,
+          boxShadow: '0 22px 54px rgba(26, 34, 48, 0.09)',
           transform: `translate3d(0, ${floatY}px, 0)`,
         }}
       >
         <div
           style={{
             transform: `scale(${badgeScale})`,
-            padding: isPortrait ? '14px 32px' : '11px 28px',
+            padding: isPortrait ? '12px 30px' : '9px 26px',
             borderRadius: 999,
-            background: `linear-gradient(90deg, ${theme.accent}26 0%, ${theme.accentSecondary}22 100%)`,
-            border: `1.5px solid ${theme.accent}70`,
-            boxShadow: `0 10px 30px ${theme.accent}22`,
+            backgroundColor: `${theme.accent}1A`,
+            border: `2px solid ${theme.accent}66`,
           }}
         >
           <span
             style={{
               fontFamily: HEADING_FONT,
-              fontSize: isPortrait ? 28 : 24,
-              fontWeight: 700,
+              fontSize: isPortrait ? 28 : 23,
+              fontWeight: 800,
               color: theme.accent,
               letterSpacing: 0,
             }}
@@ -104,6 +94,15 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
             {badge}
           </span>
         </div>
+
+        <WhiteboardIllustration
+          kind="intro"
+          accent={theme.accent}
+          secondary={theme.accentSecondary}
+          ink={theme.textPrimary}
+          width={isPortrait ? 820 : 680}
+          height={isPortrait ? 330 : 250}
+        />
 
         <TypewriterText
           text={title}
@@ -113,38 +112,37 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
           accentLastWord
           accentColor={theme.accentSecondary}
           cursorColor={theme.accent}
-          keepCursorAfterEndFrames={12}
+          keepCursorAfterEndFrames={10}
           style={{
             fontFamily: HEADING_FONT,
-            fontSize: isPortrait ? 86 : 82,
+            fontSize: isPortrait ? 70 : 68,
             fontWeight: 900,
-            lineHeight: 1.28,
+            lineHeight: 1.32,
             color: theme.textPrimary,
-            textShadow: '0 10px 32px rgba(0,0,0,0.45)',
           }}
         />
 
         <AccentRule
           color={theme.accent}
           secondaryColor={theme.accentSecondary}
-          width={isPortrait ? 210 : 240}
+          width={isPortrait ? 200 : 220}
           height={6}
-          startFrame={Math.max(8, titleStart + 8)}
+          startFrame={Math.max(6, titleStart + 6)}
           align="center"
         />
 
-        <div style={{width: '100%', maxWidth: isPortrait ? 800 : 940}}>
+        <div style={{width: '100%', maxWidth: isPortrait ? 780 : 900}}>
           <TypewriterText
             text={subtitle}
             startFrame={subtitleStart}
             endFrame={subtitleEnd}
             align="center"
             cursorColor={theme.accentSecondary}
-            keepCursorAfterEndFrames={24}
+            keepCursorAfterEndFrames={18}
             style={{
               fontFamily: BODY_FONT,
-              fontSize: isPortrait ? 38 : 32,
-              fontWeight: 500,
+              fontSize: isPortrait ? 35 : 29,
+              fontWeight: 700,
               lineHeight: 1.65,
               color: theme.textMuted,
               letterSpacing: 0,
